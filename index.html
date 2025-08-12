@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Razas de Gatos 🐱</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; background: #f0f0f0; padding: 30px; }
+        h1 { color: #333; margin-bottom: 30px; }
+        img { max-width: 350px; border-radius: 10px; margin-top: 15px; box-shadow: 0px 4px 6px rgba(0,0,0,0.1); }
+        button {
+            background: #ff6600; color: white; border: none; padding: 10px 20px;
+            margin-top: 20px; cursor: pointer; border-radius: 5px; font-size: 16px;
+        }
+        button:hover { background: #cc5200; }
+        #info {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            max-width: 600px;
+            margin: auto;
+            text-align: left;
+            box-shadow: 0px 4px 8px rgba(0,0,0,0.1);
+        }
+        #nombre {
+            font-size: 24px;
+            font-weight: bold;
+            color: #444;
+            text-align: center;
+        }
+        hr {
+            border: none;
+            height: 1px;
+            background-color: #ddd;
+            margin: 15px 0;
+        }
+        #descripcion {
+            font-size: 16px;
+            color: #555;
+            line-height: 1.6;
+            text-align: justify;
+        }
+    </style>
+</head>
+<body>
+    <h1>🐱 Razas de Gatos</h1>
+    <div id="info">
+        <div id="nombre"></div>
+        <hr>
+        <div id="descripcion"></div>
+    </div>
+    <img id="gato" src="" alt="Imagen de gato">
+    <br>
+    <button onclick="obtenerRaza()">Obtener otra raza</button>
+
+    <script>
+        async function traducir(texto) {
+            try {
+                const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(texto)}&langpair=en|es`);
+                const data = await res.json();
+                return data.responseData.translatedText;
+            } catch {
+                return texto;
+            }
+        }
+
+        async function obtenerImagen(reference_id) {
+            try {
+                const res = await fetch(`https://api.thecatapi.com/v1/images/${reference_id}`);
+                const data = await res.json();
+                return data.url || "";
+            } catch {
+                return "";
+            }
+        }
+
+        async function obtenerRaza() {
+            const res = await fetch("https://api.thecatapi.com/v1/breeds");
+            const razas = await res.json();
+
+            // Elegir raza aleatoria
+            const aleatoria = razas[Math.floor(Math.random() * razas.length)];
+
+            // Obtener imagen
+            let urlImagen = "";
+            if (aleatoria.image && aleatoria.image.url) {
+                urlImagen = aleatoria.image.url;
+            } else if (aleatoria.reference_image_id) {
+                urlImagen = await obtenerImagen(aleatoria.reference_image_id);
+            }
+
+            // Traducir textos
+            const nombreTrad = await traducir(aleatoria.name);
+            const descTrad = await traducir(aleatoria.description);
+
+            // Mostrar datos ordenados
+            document.getElementById("nombre").textContent = nombreTrad;
+            document.getElementById("descripcion").textContent = descTrad;
+            document.getElementById("gato").src = urlImagen || "";
+        }
+
+        // Cargar al inicio
+        obtenerRaza();
+    </script>
+</body>
+</html>
